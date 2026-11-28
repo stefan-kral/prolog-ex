@@ -46,6 +46,22 @@ defmodule PrologEx.TermFastpathTest do
     end
   end
 
+  # gleicher Name, verschiedene Stelligkeit: schlicht fehlschlagen – auch
+  # mit occurs_check, wo ein Argument davor werfen oder zählen würde
+  # (PrologEx.unify_struct/6 prüft die Stelligkeit vorher)
+  test "Unifikation: gleicher Name, verschiedene Stelligkeit", c do
+    assert ask(c, "f(X, a) = f(Y)") == []
+    assert ask(c, "f(Y) = f(X, a)") == []
+    assert ask(c, "\\+ f(X, b) = f(X)") == ["true"]
+    assert ask(c, "set_prolog_flag(occurs_check, error), catch(f(X, a) = f(f(X)), E, true)") == []
+
+    q =
+      "set_prolog_flag(occurs_check, true), statistics(occurs_checks, _A), " <>
+        "\\+ f(X, a) = f(f(X)), statistics(occurs_checks, _B), D is _B - _A"
+
+    assert ask(c, q) == ["D = 0"]
+  end
+
   test "functor/3 und arg/3: attributierte Variablen werden geweckt", c do
     assert ask(c, "freeze(N, W = geweckt), functor(f(a), N, _)") == ["N = f, W = geweckt"]
     assert ask(c, "freeze(A, W = geweckt), functor(f(a), _, A)") == ["A = 1, W = geweckt"]
