@@ -52,6 +52,22 @@ defmodule PrologEx.HomesTest do
     end
   end
 
+  # Die Auflösung eines Aufrufs, der nicht in der Datenbank steht, merkt
+  # sich die Maschine (PrologEx.call_pred/4): ein Import oder swi_compat
+  # mitten in der Anfrage ändert sie trotzdem
+  test "gemerkte Auflösung: Import und swi_compat in derselben Anfrage", c do
+    q =
+      "catch(last([1, 2], _), error(E1, _), true), use_module(library(lists)), " <>
+        "last([1, 2], L), catch(succ(1, _), error(E2, _), true), " <>
+        "set_prolog_flag(swi_compat, true), succ(1, S), " <>
+        "set_prolog_flag(swi_compat, false), catch(succ(1, _), error(E3, _), true)"
+
+    assert ask(c, q) == [
+             "E1 = existence_error(procedure,last/2), E2 = existence_error(procedure,succ/2), " <>
+               "E3 = existence_error(procedure,succ/2), L = 2, S = 2"
+           ]
+  end
+
   test "ISO und was SICStus eingebaut hat, bleibt ohne Import", c do
     for g <- [
           "length([a], 1)",

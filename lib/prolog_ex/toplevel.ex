@@ -580,8 +580,14 @@ defmodule PrologEx.Toplevel do
   # Buchführung, kein Seiteneffekt: die Map der Zeit- und Speichergrenzen
   # der Anfrage, der Inferenzzähler und die Ladetiefe – beide werden bei
   # der ersten Anfrage der Sitzung erst angelegt; sonst galt schon deren
-  # erste Antwort als Seiteneffekt, und es kam kein Vorausrechnen
-  @bookkeeping [:prolog_ex_timers, :prolog_ex_inferences, :prolog_ex_load_depth]
+  # erste Antwort als Seiteneffekt, und es kam kein Vorausrechnen –, dazu
+  # die gemerkten Auflösungen von Aufrufen (PrologEx.call_pred/4)
+  @bookkeeping [
+    :prolog_ex_timers,
+    :prolog_ex_inferences,
+    :prolog_ex_load_depth,
+    :prolog_ex_located
+  ]
 
   defp same_state?(a, b) do
     a = without_bookkeeping(a)

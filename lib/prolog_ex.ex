@@ -1122,8 +1122,18 @@ defmodule PrologEx do
     end
   end
 
+  # Aufgelöste Aufrufe, die nicht direkt in der Datenbank stehen (Builtins,
+  # Importe: call_pred/4 → located/5) – gilt für die Datenbank daneben,
+  # put_db/1 verwirft es. Schreibt jemand @db_key an put_db/1 vorbei
+  # (PrologEx.Builtins.Concurrent: derselbe Wert als Literal), bleibt es
+  # richtig.
+  @loc_key :prolog_ex_located
+
   @doc false
-  def put_db(db), do: Process.put(@db_key, db)
+  def put_db(db) do
+    :erlang.erase(@loc_key)
+    Process.put(@db_key, db)
+  end
 
   @doc false
   def update_db(fun), do: put_db(fun.(current_db()))
@@ -4293,8 +4303,9 @@ defmodule PrologEx do
 
     arity = length(args)
     db = current_db()
+    key = {mod, name, arity}
 
-    case Map.fetch(db, {mod, name, arity}) do
+    case Map.fetch(db, key) do
       {:ok, {:pred, _, _, {:jit, _, _, _, _, stats} = jit, _} = pred} ->
         # jeder Zweig ein Tail Call: ginge es nach dem übersetzten Aufruf
         # innerhalb von jit_call weiter, legte jeder einen Stackframe an,
@@ -4328,7 +4339,7 @@ defmodule PrologEx do
       # noch nicht übersetzt (PrologEx.ClauseCode): zählen
       {:ok, {:pred, [{:clause, _, _, _, _, _, _, {:cold, _, _} = cold} | _], _, _, _} = pred}
       when st.dlimit == nil ->
-        cold_call(pred, cold, {mod, name, arity}, args, mod, rest, st)
+        cold_call(pred, cold, key, args, mod, rest, st)
 
       # ohne aufgeschobenes Anhängen und ohne Tiefengrenze (der häufige
       # Fall): ohne Hilfsaufrufe
@@ -4358,36 +4369,56 @@ defmodule PrologEx do
         )
 
       :error ->
-        found =
-          case PrologEx.Builtins.fast_entry(name, arity) do
-            {:protected, entry} -> {:builtin, "system", entry}
-            {:homed, entry} -> homed_located(entry, db, mod, name, arity)
-            {:scoped, ^mod, entry} -> {:builtin, "system", entry}
-            {:scoped, _, entry} when mod == "system" -> {:builtin, "system", entry}
-            {:scoped, _, _} -> locate(db, mod, name, arity)
-            nil when mod == "user" -> locate(db, mod, name, arity)
-            # im eigenen Modul einer Bibliothek (die Rekursion von
-            # lists:selectd/3, ...): der erste Schritt von locate/4 nach
-            # der Datenbank, gleich hier – sonst bei jedem Aufruf locate/4
-            # und qualify/5 (permutationd/2 aus lists war so 10 % langsamer
-            # als dieselben Klauseln in user)
-            nil -> PrologEx.Builtins.lookup(mod, name, arity) || locate(db, mod, name, arity)
-          end
-
-        case found do
+        case located(db, key, mod, name, arity) do
           # (in mod selbst: qualify/5 ändert nichts)
           {:prolog, pred, _} ->
             try_clauses(args, candidates(pred, mod, name, args, st.subst), rest, mod, st)
 
-          {tag, _, _} when tag in [:builtin, :db] ->
+          {tag, _, _} = found when tag in [:builtin, :db] ->
             call_located(found, goal, name, args, mod, rest, st)
 
           :none ->
-            call_located(found, goal, name, args, mod, rest, st)
+            call_located(:none, goal, name, args, mod, rest, st)
 
           entry ->
             call_located({:builtin, mod, entry}, goal, name, args, mod, rest, st)
         end
+    end
+  end
+
+  # Wo steht ein Aufruf, der nicht in der Datenbank steht? Gemerkt je
+  # {mod, name, arity} für die Datenbank (siehe @loc_key) und den Stand von
+  # swi_compat (home_visible?/1): sonst bei jedem Aufruf etwa sechs
+  # Map-Zugriffe mit Tupel-Schlüsseln (member/2 aus user: user, Import,
+  # lists, Bibliothekstabellen) – browse 6 %, zebra 4,5 % der Zeit
+  defp located(db, key, mod, name, arity) do
+    swi = PrologEx.Flags.explicit("swi_compat")
+
+    case :erlang.get(@loc_key) do
+      %{^key => {^swi, found}} ->
+        found
+
+      c ->
+        found = locate_call(db, mod, name, arity)
+        :erlang.put(@loc_key, Map.put(if(is_map(c), do: c, else: %{}), key, {swi, found}))
+        found
+    end
+  end
+
+  defp locate_call(db, mod, name, arity) do
+    case PrologEx.Builtins.fast_entry(name, arity) do
+      {:protected, entry} -> {:builtin, "system", entry}
+      {:homed, entry} -> homed_located(entry, db, mod, name, arity)
+      {:scoped, ^mod, entry} -> {:builtin, "system", entry}
+      {:scoped, _, entry} when mod == "system" -> {:builtin, "system", entry}
+      {:scoped, _, _} -> locate(db, mod, name, arity)
+      nil when mod == "user" -> locate(db, mod, name, arity)
+      # im eigenen Modul einer Bibliothek (die Rekursion von
+      # lists:selectd/3, ...): der erste Schritt von locate/4 nach
+      # der Datenbank, gleich hier – sonst bei jedem Aufruf locate/4
+      # und qualify/5 (permutationd/2 aus lists war so 10 % langsamer
+      # als dieselben Klauseln in user)
+      nil -> PrologEx.Builtins.lookup(mod, name, arity) || locate(db, mod, name, arity)
     end
   end
 

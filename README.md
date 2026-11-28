@@ -35,6 +35,12 @@ Ein Prolog-Kern in Elixir:
   der Schlüssel bei zebra, boyer, browse mit 15–20 % der Zeit. SICStus-
   Suite (Median aus 3 Läufen, abwechselnd): geometrisches Mittel −15 %,
   von query −42 % und sendmore −40 % bis boyer −22 %, zebra −18 %.
+  Aufrufe, die nicht in der Datenbank stehen (Builtins, Importe:
+  `member/2` aus `user` – Import, `lists`, Bibliothekstabellen, etwa sechs
+  Map-Zugriffe mit Tupel-Schlüsseln), löst die Maschine einmal auf und
+  merkt sich das je {Modul, Name, Stelligkeit} im Prozess; `put_db/1`
+  verwirft es, der Stand von `swi_compat` steht dabei. zebra −9 %,
+  browse −7 %, Suite im Mittel −2 %.
 - Listen als native BEAM-Cons-Zellen (`'.'(H,T)` = `[H|T]`)
 - Klauseln werden beim Laden in eine WAM-artige IR kompiliert
   (`lib/prolog_ex/compiler.ex`): Variablenklassifikation, Read-/Write-Modus
