@@ -27,6 +27,14 @@ Ein Prolog-Kern in Elixir:
   und verwirft (gescheiterte oder Probe-Unifikation, Unter-Maschinen,
   clpz-Fallbacks), ist nun dokumentiert – `PrologEx.unifiable?/3`,
   `unifiable_all?/2` fassen die Proben zusammen.
+  Schlüssel der Map: für frische Variablen `{:var, n}` (die Maschine
+  benennt Klauselvariablen so um – fast alle Bindungen) die Zahl `n`
+  selbst, für die übrigen (`{:var, {Name, n}}` aus dem Quelltext,
+  attributierte) die Variable. Eine kleine Zahl hasht und vergleicht die
+  BEAM ohne Arbeit, das Tupel nicht: perf zeigte Hashen und Vergleichen
+  der Schlüssel bei zebra, boyer, browse mit 15–20 % der Zeit. SICStus-
+  Suite (Median aus 3 Läufen, abwechselnd): geometrisches Mittel −15 %,
+  von query −42 % und sendmore −40 % bis boyer −22 %, zebra −18 %.
 - Listen als native BEAM-Cons-Zellen (`'.'(H,T)` = `[H|T]`)
 - Klauseln werden beim Laden in eine WAM-artige IR kompiliert
   (`lib/prolog_ex/compiler.ex`): Variablenklassifikation, Read-/Write-Modus

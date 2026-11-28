@@ -560,7 +560,7 @@ defmodule PrologEx do
   def unify({:var, _} = x, y, subst, mode) when is_number(y) or elem(y, 0) == :atom do
     case Store.walk(x, subst) do
       {:var, id} = v when not is_tuple(id) or elem(id, 0) != :attv ->
-        {:ok, :maps.put(v, y, subst)}
+        {:ok, Store.fast_put_binding(v, y, subst)}
 
       ^y ->
         {:ok, subst}
@@ -5391,7 +5391,7 @@ defmodule PrologEx do
   defp count_bind(x, n, s) do
     case Store.walk(x, s) do
       {:var, {:attv, _}} -> nil
-      {:var, _} = v -> {:ok, :maps.put(v, n, s)}
+      {:var, _} = v -> {:ok, Store.fast_put_binding(v, n, s)}
       _ -> nil
     end
   end
@@ -5440,7 +5440,7 @@ defmodule PrologEx do
   defp quick_bind(x, v, s, _oc) when is_atomic_value(v) do
     case Store.walk(x, s) do
       {:var, {:attv, _}} -> nil
-      {:var, _} = var -> {:ok, :maps.put(var, v, s)}
+      {:var, _} = var -> {:ok, Store.fast_put_binding(var, v, s)}
       ^v -> {:ok, s}
       w when is_atomic_value(w) and not is_float(w) and not is_float(v) -> :fail
       _ -> nil
@@ -5450,7 +5450,7 @@ defmodule PrologEx do
   defp quick_bind(x, v, s, nil) when is_list(v) or (is_tuple(v) and elem(v, 0) != :var) do
     case Store.walk(x, s) do
       {:var, {:attv, _}} -> nil
-      {:var, _} = var -> {:ok, :maps.put(var, v, s)}
+      {:var, _} = var -> {:ok, Store.fast_put_binding(var, v, s)}
       _ -> nil
     end
   end
@@ -7469,7 +7469,7 @@ defmodule PrologEx do
           Enum.reduce(vs, {out, acc0}, fn v, {out, acc} ->
             {:ok, t} = Store.binding(subst, v)
             {t2, acc} = compact(t, subst, acc)
-            {Store.put(out, v, t2), acc}
+            {Store.put_binding(out, v, t2), acc}
           end)
 
         {_, _, attvs} = acc

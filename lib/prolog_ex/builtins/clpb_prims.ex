@@ -1069,7 +1069,7 @@ defmodule PrologEx.Builtins.ClpbPrims do
           # del_bdd/1 und maplist(=(Root), Roots): die übrigen Wurzeln
           # an die erste binden – ihre Attribute sind damit unerreichbar,
           # und das Wecken bliebe ohne Wirkung (sie haben keinen Index)
-          s = Enum.reduce(rest, s, &Map.put(&2, &1, root))
+          s = Enum.reduce(rest, s, &PrologEx.Store.put_binding(&2, &1, root))
           Atts.put_one(s, root, "clpb", mk("clpb_bdd", [mk("-", [formula, bdd])]))
       end
 
@@ -1358,7 +1358,7 @@ defmodule PrologEx.Builtins.ClpbPrims do
             conj = Enum.reduce(fs, f, &mk("*", [&2, &1]))
             s = Enum.reduce(roots, s, &Atts.del_one(&2, &1, "clpb", "clpb_bdd"))
             [root | rest] = roots
-            s = Enum.reduce(rest, s, &Map.put(&2, &1, root))
+            s = Enum.reduce(rest, s, &PrologEx.Store.put_binding(&2, &1, root))
             {[mk("root_rebuild_bdd", [root, conj])], s}
         end
     end

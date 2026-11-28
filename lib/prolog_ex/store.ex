@@ -7,7 +7,15 @@ defmodule PrologEx.Store do
   Darstellung (zurzeit): eine persistente Map, die als Wert durchgereicht
   wird. Einträge:
 
-    * `{:var, id} => Term` – Bindung einer Variablen,
+    * `n => Term` – Bindung der frischen Variablen `{:var, n}` (n
+      ganzzahlig: die meisten – die Maschine benennt Klauselvariablen so
+      um). Eine kleine Zahl als Schlüssel hasht und vergleicht die BEAM
+      ohne Arbeit, das Tupel `{:var, n}` nicht (perf: Hashen und
+      Vergleichen der Schlüssel 15–20 % der Zeit bei zebra, boyer, browse),
+    * `{:var, id} => Term` – Bindung jeder anderen Variablen (aus dem
+      Quelltext `{:var, {Name, n}}`, attributiert `{:var, {:attv, n}}`);
+      die Kennungen n sind über alle Arten eindeutig (PrologEx.Vars), und
+      keine anderen Einträge haben Zahlen als Schlüssel,
     * `{:attrs, id} => %{Modul => Term}` – Attribute der attributierten
       Variablen `{:var, {:attv, id}}`,
     * `:wake => [Var]` – seit dem letzten Wecken gebundene attributierte
@@ -36,6 +44,13 @@ defmodule PrologEx.Store do
   # ---------------------------------------------------------------------
 
   @doc "Variable bis zu einer freien Variablen oder einem Nicht-Variablen-Term verfolgen"
+  def walk({:var, n} = var, s) when is_integer(n) do
+    case s do
+      %{^n => t} -> walk(t, s)
+      _ -> var
+    end
+  end
+
   def walk({:var, _} = var, s) do
     case s do
       %{^var => t} -> walk(t, s)
@@ -47,6 +62,7 @@ defmodule PrologEx.Store do
 
   @doc "Direkte Bindung einer Variablen (ein Schritt), falls gebunden"
   @spec binding(t, term) :: {:ok, term} | :error
+  def binding(s, {:var, n}) when is_integer(n), do: Map.fetch(s, n)
   def binding(s, {:var, _} = var), do: Map.fetch(s, var)
 
   @doc """
@@ -57,6 +73,7 @@ defmodule PrologEx.Store do
   def bind({:var, {:attv, _}} = var, t, s),
     do: s |> Map.put(var, t) |> Map.update(:wake, [var], &[var | &1])
 
+  def bind({:var, n}, t, s) when is_integer(n), do: Map.put(s, n, t)
   def bind({:var, _} = var, t, s), do: Map.put(s, var, t)
 
   @doc """
@@ -64,9 +81,11 @@ defmodule PrologEx.Store do
   selbst übernimmt oder die er gerade entbunden hatte; für normale
   Variablen dasselbe wie `bind/3`).
   """
+  def put_binding(s, {:var, n}, t) when is_integer(n), do: Map.put(s, n, t)
   def put_binding(s, {:var, _} = var, t), do: Map.put(s, var, t)
 
   @doc "Bindung wieder lösen (vorübergehend, etwa während verify_attributes/3 läuft)"
+  def unbind(s, {:var, n}) when is_integer(n), do: Map.delete(s, n)
   def unbind(s, {:var, _} = var), do: Map.delete(s, var)
 
   # ---------------------------------------------------------------------
@@ -110,17 +129,22 @@ defmodule PrologEx.Store do
   Attribute geben.
   """
   def attach(s, {:var, _} = var, id, attrs),
-    do: s |> Map.put(var, {:var, {:attv, id}}) |> Map.put({:attrs, id}, attrs)
+    do: s |> put_binding(var, {:var, {:attv, id}}) |> Map.put({:attrs, id}, attrs)
 
   @doc "Kennungen aller attributierten Variablen, die Attribute haben"
   def attv_ids(s), do: for({:attrs, id} <- Map.keys(s), do: id)
 
   @doc "Bindungen in `s2`, die es in `s1` nicht gab: `[{var, wert}]`"
   def new_bindings(s1, s2),
-    do: for({{:var, _} = v, t} <- s2, not Map.has_key?(s1, v), do: {v, t})
+    do: for({k, t} <- s2, v = var_of(k), v != nil, not Map.has_key?(s1, k), do: {v, t})
 
   @doc "Alle gebundenen Variablen (für Zyklen: PrologEx.Cyclic)"
-  def bound_vars(s), do: for({{:var, _} = v, _} <- s, do: v)
+  def bound_vars(s), do: for({k, _} <- s, v = var_of(k), v != nil, do: v)
+
+  # die Variable zu einem Schlüssel (nil: kein Eintrag einer Bindung)
+  defp var_of(n) when is_integer(n), do: {:var, n}
+  defp var_of({:var, _} = v), do: v
+  defp var_of(_), do: nil
 
   @doc "Alle Attribute: Liste von `{id, attrs}`"
   def all_attrs(s), do: for({{:attrs, id}, attrs} <- s, do: {id, attrs})
@@ -164,12 +188,25 @@ defmodule PrologEx.Store do
   defmacro fast_restore(snap), do: snap
 
   @doc """
+  wie `put_binding/3`, als Makro (`var` muss eine Variable sein)
+  """
+  defmacro fast_put_binding(var, t, s) do
+    quote do
+      case unquote(var) do
+        {:var, n} when is_integer(n) -> :maps.put(n, unquote(t), unquote(s))
+        v -> :maps.put(v, unquote(t), unquote(s))
+      end
+    end
+  end
+
+  @doc """
   wie `bind/3`, als Makro: nur für attributierte Variablen der Aufruf
   (`var` muss eine Variable sein)
   """
   defmacro fast_bind(var, t, s) do
     quote do
       case unquote(var) do
+        {:var, n} when is_integer(n) -> :maps.put(n, unquote(t), unquote(s))
         {:var, {:attv, _}} = v -> PrologEx.Store.bind(v, unquote(t), unquote(s))
         v -> :maps.put(v, unquote(t), unquote(s))
       end
