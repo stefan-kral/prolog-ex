@@ -2,7 +2,7 @@ defmodule PrologEx.ScryerTestsTest do
   # Scryers eigene Tests (test/fixtures/scryer_tests, aus src/tests, mit
   # ihrem Rahmen test_framework.pl): jeder Test test(Name, Ziel) muss
   # gelingen – bis auf die wenigen, die Scryer-Interna oder eine
-  # darstellungsabhängige Reihenfolge prüfen (siehe README, „Scryers eigene
+  # darstellungsabhängige Reihenfolge prüfen (siehe DEV_NOTES.md, „Scryers eigene
   # Tests“). Wie in Scryer mit double_quotes = chars.
   use ExUnit.Case, async: true
   alias PrologEx.{Reader, TableCase}

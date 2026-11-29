@@ -7976,7 +7976,7 @@ attribute_goals(X) -->
 % Ziele clpz:G, Zustand erledigt), die übrigen hier wie im Original
 % (attr_prop//3); das Auspacken der #-Hüllen und clpz: davor dort in
 % '$clpz_residuals'/3 (wie maplist(unwrap_with(...)) und
-% maplist(with_clpz)). Mit dem übrigen (README): copy_term/3 von 32 Damen
+% maplist(with_clpz)). Mit dem übrigen (DEV_NOTES.md): copy_term/3 von 32 Damen
 % (1000 Restziele) 91 statt 297 ms
 attributes_goals(Ps, M) -->
         { (   compact_residuals -> Cp = compact ; Cp = scryer ),

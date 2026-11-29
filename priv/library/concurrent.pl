@@ -80,7 +80,7 @@
    first_solution/3 zusätzlich die übrigen auf user_error aus, je mit einer
    Kopfzeile (% Ziel I: abgebrochen | gescheitert | Ausnahme) – auch, wenn
    es scheitert oder wirft. Im Kind sind außerdem erlaubt: Zufall (eigener
-   Generator, siehe README), memo/tabling (Kopie der Tabellen) und
+   Generator, siehe DEV_NOTES.md), memo/tabling (Kopie der Tabellen) und
    b_setval/2. Wer bin ich: concurrent_child(I/N) gibt im Kind die
    Position I seines Ziels (1-basiert) und die Anzahl N der Ziele.
 

@@ -1,0 +1,62 @@
+# Volle Checks bei jedem Push auf main und bei Pull Requests: Format,
+# Übersetzen ohne Warnungen, Tests (auch die langsamen), Logtalks
+# Konformitätstests gegen den festgehaltenen Stand.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  LANG: C.UTF-8
+  LC_ALL: C.UTF-8
+  # Logtalk auf festem Stand: die Zahlen in conformance/baseline.txt gelten dafür
+  LOGTALK_REV: 9c286b2028397b14e4d424fae97010cc61add322
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: "28"
+          elixir-version: "1.19"
+
+      - uses: actions/cache@v4
+        with:
+          path: _build
+          key: build-${{ runner.os }}-${{ hashFiles('mix.exs', 'mix.lock') }}-${{ github.sha }}
+          restore-keys: build-${{ runner.os }}-${{ hashFiles('mix.exs', 'mix.lock') }}-
+
+      - name: Format
+        run: mix format --check-formatted
+
+      - name: Übersetzen
+        run: mix compile --warnings-as-errors
+
+      - name: Tests
+        run: mix test
+
+      - name: Langsame Tests
+        run: mix test --only slow
+
+      - name: Logtalk holen
+        run: |
+          git init -q /tmp/logtalk3
+          git -C /tmp/logtalk3 fetch -q --depth 1 https://github.com/LogtalkDotOrg/logtalk3 "$LOGTALK_REV"
+          git -C /tmp/logtalk3 checkout -q FETCH_HEAD
+
+      - name: Konformität (Logtalk)
+        run: |
+          mix run conformance/run.exs /tmp/logtalk3 > conformance.txt
+          tail -3 conformance.txt
+          sh conformance/check_baseline.sh conformance.txt conformance/baseline.txt
+
+      - name: "Konformität: Fehlschläge"
+        if: failure()
+        run: grep -i -B2 -A6 "fehlgeschlagen\|FAIL" conformance.txt | tail -200 || true

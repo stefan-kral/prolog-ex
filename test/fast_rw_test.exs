@@ -206,7 +206,7 @@ defmodule PrologEx.FastRWTest do
            |> hd() =~ "T = f(1,"
   end
 
-  test "Dateinamen als Zeichenliste auch fuer open/3,4 (Pfad ohne Umlaut: siehe README)", c do
+  test "Dateinamen als Zeichenliste auch fuer open/3,4 (Pfad ohne Umlaut: DEV_NOTES)", c do
     assert [_] = ask(c, "open(\"#{c.f}\", write, S), write(S, hallo), close(S)")
     assert File.read!(c.f) == "hallo"
   end

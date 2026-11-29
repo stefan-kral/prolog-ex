@@ -1,0 +1,5 @@
+# Stand der Konformitätstests von Logtalk (LOGTALK_REV in .github/workflows/ci.yml):
+# mindestens so viele bestanden, höchstens so viele fehlgeschlagen.
+# Nach einer Verbesserung hier nachziehen.
+bestanden 4134
+fehlgeschlagen 73

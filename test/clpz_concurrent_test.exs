@@ -392,7 +392,7 @@ defmodule PrologEx.ClpzConcurrentTest do
   test "min/max mit ff, ffc, min, max: Zustand wie labeling/2", c do
     # (nicht [max, bisect] mit parts(1): die Kinder setzen das Modell aus
     # copy_term/3 neu auf und propagieren hier stärker als das Original –
-    # eine Grenze des Verfahrens, siehe README)
+    # eine Grenze des Verfahrens, siehe DEV_NOTES.md)
     for o <- ["[ff]", "[ff, down]", "[ffc]", "[min]", "[max, down]"],
         d <- ["[max]", "[min]", "[max, min]"],
         co <- ["[serial(0)]", "[serial(10)]", "[serial(0), parts(1)]"] do

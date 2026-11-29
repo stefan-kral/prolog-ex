@@ -28,7 +28,7 @@ defmodule PrologEx.ClpzConcurrentRandomTest do
       copy_term(G-Vs-O, G1-V1-O1), side(G1, concurrent_labelings(O1, V1, L1, C), L1, S1),
       verdict(O, S0, S1, R0),
       limit(R0, G, Vs, O, all, S1, R).
-  % die bekannte Grenze (README): die Kinder setzen das Modell aus
+  % die bekannte Grenze (DEV_NOTES.md): die Kinder setzen das Modell aus
   % copy_term/3 neu auf, das kann anders propagieren oder später andere
   % Propagatoren anhängen; bei ff, ffc, min, max wählen sie dann womöglich
   % andere Variablen. Abweichung zulässig, wenn labeling/2 auf genau so

@@ -412,7 +412,7 @@ defmodule PrologEx.JitFuzzTest do
   # Antworten und Fehler gleich, die Inferenzen gleich (:eq) – oder
   # weniger (:fewer): ein deterministisch übersetztes Prädikat probiert
   # beim Zurücksetzen keine Klauseln, die sicher scheitern (der Interpreter
-  # schon; README, Abschnitt JIT). Daraus auch: nur der Interpreter
+  # schon; DEV_NOTES.md, Abschnitt JIT). Daraus auch: nur der Interpreter
   # erreicht die Inferenzgrenze (:limit). Sonst false.
   defp same(a, b) do
     {ra, ia} = split_i(a)
