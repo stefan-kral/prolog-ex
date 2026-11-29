@@ -34,7 +34,7 @@ defmodule PrologEx.SgmlTest do
            "#{q}\nerwartet: #{inspect(expect)}\nerhalten: #{inspect(actual)}"
   end
 
-  defp codes(s), do: inspect(String.to_charlist(s), charlists: :as_lists)
+  defp codes(s), do: inspect(String.to_charlist(s), charlists: :as_lists, limit: :infinity)
 
   @cases [
     {:html, "<html><head><title>Hello!</title></head></html>",

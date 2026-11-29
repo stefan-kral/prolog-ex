@@ -94,15 +94,15 @@ defmodule PrologEx.SimplexPrimsTest do
     dem = Enum.zip_with([0 | cuts], cuts ++ [total], fn a, b -> b - a end)
     costs = for _ <- 1..m, do: for(_ <- 1..n, do: Enum.random(1..20))
 
-    "t(#{i}, P) :- transportation(#{inspect(sup, charlists: :as_lists)}, " <>
-      "#{inspect(dem, charlists: :as_lists)}, " <>
-      "#{inspect(costs, charlists: :as_lists)}, P)."
+    "t(#{i}, P) :- transportation(#{inspect(sup, charlists: :as_lists, limit: :infinity)}, " <>
+      "#{inspect(dem, charlists: :as_lists, limit: :infinity)}, " <>
+      "#{inspect(costs, charlists: :as_lists, limit: :infinity)}, P)."
   end
 
   defp assignment_problem(i) do
     n = Enum.random(1..7)
     costs = for _ <- 1..n, do: for(_ <- 1..n, do: Enum.random(1..30))
-    "t(#{i}, P) :- assignment(#{inspect(costs, charlists: :as_lists)}, P)."
+    "t(#{i}, P) :- assignment(#{inspect(costs, charlists: :as_lists, limit: :infinity)}, P)."
   end
 
   test "Transport und Zuordnung: Fluss in Elixir wie das Original", c do
