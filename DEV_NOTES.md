@@ -5801,6 +5801,20 @@ Gesamtzeile mit `conformance/baseline.txt` (mindestens so viele
 bestanden, höchstens so viele fehlgeschlagen; nach einer Verbesserung
 nachziehen).
 
+Portable Erwartungen (`test/portable`, siehe dort): die Tabellen der
+Tests als Prolog-Fakten für `test/programs/runner.pl` – 1363
+Erwartungen aus 29 Testdateien, erzeugt mit `MIX_ENV=test mix run
+tools/portable/export.exs` (nach Änderungen an den Tabellen neu
+erzeugen). Das Skript liest die Tabellen aus den Testdateien (Attribute
+und `for {q, e} <- [...]`), führt `setup_all` aus und merkt sich, was
+es lädt (der Vorspann `NAME.pl`), nimmt nur Zeilen, die in PrologEx wie
+verlangt ausgehen, ohne Ausgabe und Seiteneffekte, erzeugt die Erwartung
+aus PrologEx (`tools/portable/gen.pl`) und prüft alle am Ende, geladen
+wie in `test/program_battery_test.exs` (der sie auch prüft).
+Gegenprobe: `DIR=test/portable sh test/programs/cross.sh` (SWI, Scryer;
+Scryer 0.10 kennt `include/1` als Direktive nicht – cross.sh hängt die
+Dateien hintereinander).
+
 ## Scryers eigene Tests
 
 `conformance/scryer_tests/run.sh` führt Scryers Testdateien

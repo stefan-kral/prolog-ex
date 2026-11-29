@@ -1,0 +1,34 @@
+% Erwartungen aus test/backtrack_fast_test.exs, erzeugt von tools/portable/export.exs –
+% nicht von Hand ändern. Prüfer: test/programs/runner.pl
+expect(findall(X,p(X),L),[X,L],[[_,[1,a,2.0,f(x),3]]]).
+expect(findall(X,(p(X),number(X)),L),[X,L],[[_,[1,2.0,3]]]).
+expect(findall(X,r(X),L),[X,L],[[_,[a,b,c,z]]]).
+expect(findall(N-X,(between(1,3,N),q(N,X)),L),[N,X,L],[[_,_,[1-a,2-b,3-c]]]).
+expect(findall(Z,mx(3,5,Z),L),[Z,L],[[_,[5]]]).
+expect(findall(Z,mx(7,5,Z),L),[Z,L],[[_,[7]]]).
+expect(findall(X-Z,(member(X,[9,1]),mx(X,5,Z)),L),[X,Z,L],[[_,_,[9-9,1-5]]]).
+expect(findall(R,(member(X,[1,2,3]),k(X,2,R)),L),[R,X,L],[[_,_,[lt,eq,gt]]]).
+expect(e(L),[L],[[[1-_,1-mid,2-mid,3-_,3-mid]]]).
+expect(findall(X,(between(1,5,X),(X=<1;X>=5)),L),[X,L],[[_,[1,5]]]).
+expect((X=2,(X<1;X>=2)),[X],[[2]]).
+expect((X=1+1,X=:=2),[X],[[1+1]]).
+expect(catch(_<1,error(E,_),true),[E],[[instantiation_error]]).
+expect(catch(a<1,error(E,_),true),[E],[[type_error(evaluable,a/0)]]).
+expect((X=1,X=1),[X],[[1]]).
+expect((X=Y,Y=a),[X,Y],[[a,a]]).
+expect((dif(X,a),X=b),[X],[[b]]).
+expect(findall(X,(between(1,3,X),dif(X,2)),L),[X,L],[[_,[1,3]]]).
+expect(findall(Y,(member(Y,[a,b]),freeze(Z,Z==b),Z=Y),L),[Y,Z,L],[[_,_,[b]]]).
+expect_count(p(2),0).
+expect_count(p(2.0),1).
+expect_count(k(1,2,eq),0).
+expect_count(1=:=1.0,1).
+expect_count(1<1.0,0).
+expect_count(2.5>2,1).
+expect_count(3=\=3,0).
+expect_count((X=2,X<1),0).
+expect_count((X=1,X=1.0),0).
+expect_count((X=a,X=b),0).
+expect_count((X=f(_),X=a),0).
+expect_count((freeze(X,fail),X=a),0).
+expect_count((dif(X,a),X=a),0).

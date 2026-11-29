@@ -1,0 +1,74 @@
+% Erwartungen aus test/time_limits_test.exs, erzeugt von tools/portable/export.exs –
+% nicht von Hand ändern. Prüfer: test/programs/runner.pl
+expect(call_with_timeout(member(X,[a,b,c]),1),[X],[[a],[b],[c]]).
+expect(call_with_timeout(member(X,[a,b]),1,[mode(per_answer)]),[X],[[a],[b]]).
+expect(call_with_time_limit(1,member(X,[a,b])),[X],[[a]]).
+expect(call_with_timeout((repeat,fail),0.02,[on_timeout(X=t)]),[X],[[t]]).
+expect(call_with_timeout((repeat,fail),0.02,[on_timeout(fail),on_timeout(X=t)]),[X],[[t]]).
+expect(call_with_timeout(sleep(30),0.02,[on_timeout(X=t)]),[X],[[t]]).
+expect(call_with_timeout(sleep_ms(30000),0.02,[on_timeout(X=t)]),[X],[[t]]).
+expect(call_with_timeout(catch((repeat,fail),_,true),0.02,[on_timeout(X=t)]),[X],[[t]]).
+expect(call_with_timeout(catch((repeat,fail),_,!),0.02,[on_timeout(X=t)]),[X],[[t]]).
+expect(call_with_timeout((catch((repeat,fail),_,true),fail),0.02,[on_timeout(X=t)]),[X],[[t]]).
+expect(call_with_timeout(fail,0,[on_timeout(X=t)]),[X],[[t]]).
+expect(call_with_timeout(call_with_timeout((repeat,fail),30,[on_timeout(X=innen)]),0.02,[on_timeout(X=aussen)]),[X],[[aussen]]).
+expect(call_with_timeout(call_with_timeout((repeat,fail),0.02,[on_timeout(X=innen)]),30,[on_timeout(X=aussen)]),[X],[[innen]]).
+expect(call_with_timeout(call_with_inference_limit((repeat,fail),1000,R),30),[R],[[inference_limit_exceeded]]).
+expect(call_with_inference_limit(call_with_timeout((repeat,fail),0.02,[on_timeout(R=t)]),100000000,_),[R],[[t]]).
+expect(findall(X,call_with_timeout((repeat,fail),0.02,[on_timeout(X=t)]),L),[X,L],[[_,[t]]]).
+expect(call_with_timeout(findall(x,(repeat,fail),_),0.02,[on_timeout(X=t)]),[X],[[t]]).
+expect(call_with_timeout(\+ (repeat,fail),0.02,[on_timeout(X=t)]),[X],[[t]]).
+expect(call_with_timeout((member(X,[1,2,3,4]),sleep(0.05)),0.125,[on_timeout(X=t)]),[X],[[1],[2],[t]]).
+expect(call_with_timeout((member(X,[1,2,3,4]),sleep(0.05)),0.2,[mode(per_answer),on_timeout(X=t)]),[X],[[1],[2],[3],[4]]).
+expect(call_with_timeout((member(X,[1,2]),sleep(0.1)),0.18,[mode(cumulative),mode(per_answer),on_timeout(X=t)]),[X],[[1],[2]]).
+expect((call_with_timeout(member(X,[a,b]),0.05),sleep(0.08),X==b),[X],[[b]]).
+expect(call_with_timeout((member(X,[1,2]),(X==2->repeat,fail;true)),0.05,[on_timeout(X=t)]),[X],[[1],[t]]).
+expect(call_with_timeout((numlist(1,600000,V_1),msort(V_1,_)),0.002,[on_timeout(X=t)]),[X],[[t]]).
+expect(call_with_timeout(call_with_timeout((numlist(1,600000,V_1),msort(V_1,_),repeat,fail),0.06,[on_timeout(fail)]),0.05,[on_timeout(X=aussen)]),[X],[[aussen]]).
+expect(catch((set_timer(0.02),repeat,fail),E,true),[E],[[time_limit_exceeded]]).
+expect(catch((set_timer(0.02),sleep(30)),E,true),[E],[[time_limit_exceeded]]).
+expect(catch((set_timer(30),set_timer(0.02),repeat,fail),E,true),[E],[[time_limit_exceeded]]).
+expect(catch((findall(x,set_timer(0.02),_),repeat,fail),E,true),[E],[[time_limit_exceeded]]).
+expect(catch((\+ \+set_timer(0.02),repeat,fail),E,true),[E],[[time_limit_exceeded]]).
+expect(catch(((\+set_timer(0.02);true),repeat,fail),E,true),[E],[[time_limit_exceeded]]).
+expect(catch(((set_timer(0.02),fail;true),repeat,fail),E,true),[E],[[time_limit_exceeded]]).
+expect(catch(call_with_timeout((set_timer(0.02),repeat,fail),30,[on_timeout(X=t)]),E,true),[X,E],[[_,time_limit_exceeded]]).
+expect_count(call_with_timeout(true,1),1).
+expect_count(call_with_timeout(fail,1),0).
+expect_count(catch(call_with_timeout(throw(x),1),x,true),1).
+expect_count(sleep(0),1).
+expect_count(sleep_ms(1.5),1).
+expect_count(call_with_timeout((repeat,fail),0.02,[on_timeout(fail)]),0).
+expect_count((call_with_timeout(fail,0.02);sleep(0.05)),1).
+expect_count((call_with_timeout(true,0.02),sleep(0.05)),1).
+expect_count((max_sleep_time(N),M is N+1,call_with_timeout(sleep_ms(M),0.02,[on_timeout(true)])),1).
+expect_count((set_timer(0.02),cancel_timer,sleep(0.05)),1).
+expect_count(cancel_timer,1).
+expect_count((catch((set_timer(0.02),repeat,fail),_,true),sleep(0.05)),1).
+expect_error(sleep(_),instantiation_error).
+expect_error(sleep(a),type_error(number,a)).
+expect_error(sleep(-1),domain_error(not_less_than_zero,-1)).
+expect_error(sleep_ms(_),instantiation_error).
+expect_error(sleep_ms(-0.5),domain_error(not_less_than_zero,-0.5)).
+expect_error(set_timer(x),type_error(number,x)).
+expect_error(call_with_timeout(true,_),instantiation_error).
+expect_error(call_with_timeout(true,a),type_error(number,a)).
+expect_error(call_with_timeout(true,-1),domain_error(not_less_than_zero,-1)).
+expect_error(call_with_timeout(true,1,_),instantiation_error).
+expect_error(call_with_timeout(true,1,[a|_]),instantiation_error).
+expect_error(call_with_timeout(true,1,foo),type_error(list,foo)).
+expect_error(call_with_timeout(true,1,[_]),instantiation_error).
+expect_error(call_with_timeout(true,1,[foo]),domain_error(call_with_timeout_option,foo)).
+expect_error(call_with_timeout(true,1,[mode(x)]),domain_error(call_with_timeout_option,mode(x))).
+expect_error(call_with_timeout(true,1,[mode(_)]),instantiation_error).
+expect_error(call_with_timeout(true,1,[on_timeout(_)]),instantiation_error).
+expect_error(call_with_timeout(true,1,[on_timeout(1)]),type_error(callable,1)).
+expect_error(call_with_time_limit(a,true),type_error(number,a)).
+expect_error((max_sleep_time(N),M is N*1000+1,sleep_ms(M)),representation_error(max_sleep_time)).
+expect_throw(call_with_timeout(throw(x),1),x).
+expect_throw(call_with_timeout((repeat,fail),0.02),time_limit_exceeded).
+expect_throw(call_with_timeout(true,0),time_limit_exceeded).
+expect_throw(call_with_timeout((repeat,fail),0.02,[on_timeout(throw)]),time_limit_exceeded).
+expect_throw(call_with_time_limit(0.02,(repeat,fail)),time_limit_exceeded).
+expect_throw(call_with_timeout(call_with_timeout((repeat,fail),0.02),30,[on_timeout(_=aussen)]),time_limit_exceeded).
+expect_throw((set_timer(0),true),time_limit_exceeded).

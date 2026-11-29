@@ -1,0 +1,36 @@
+% Erwartungen aus test/clpb_test.exs, erzeugt von tools/portable/export.exs –
+% nicht von Hand ändern. Prüfer: test/programs/runner.pl
+expect(sat(X*Y),[X,Y],[[1,1]]).
+expect((sat(X*Y+X*Z),labeling([X,Y,Z])),[X,Y,Z],[[1,0,1],[1,1,0],[1,1,1]]).
+expect((X=1+0,sat(X=:=1),X=1+0),[X],[[1+0]]).
+expect((sat(X=:=Y),X=1),[X,Y],[[1,1]]).
+expect((sat(A*B=:=C),A=1,B=0),[A,B,C],[[1,0,0]]).
+expect((sat(card([2],[X,Y,Z])),labeling([X,Y,Z])),[X,Y,Z],[[0,1,1],[1,0,1],[1,1,0]]).
+expect(sat_count(+[1,X,Y,Z],C),[X,Y,Z,C],[[_,_,_,8]]).
+expect(weighted_maximum([1,2,1],[X,Y,Z],M),[X,Y,Z,M],[[1,1,1,4]]).
+expect((sat(card([2],[X,Y,Z])),weighted_maximum([-1,2,4],[X,Y,Z],M)),[X,Y,Z,M],[[0,1,1,6]]).
+expect((queens(4,Qss),append(Qss,Vs),labeling(Vs)),[Qss,Vs],[[[[0,0,1,0],[1,0,0,0],[0,0,0,1],[0,1,0,0]],[0,0,1,0,1,0,0,0,0,0,0,1,0,1,0,0]],[[[0,1,0,0],[0,0,0,1],[1,0,0,0],[0,0,1,0]],[0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,0]]]).
+expect(sat(X),[X],[[1]]).
+expect_count((sat(X=:=1),X=1+0),0).
+expect_count((pigeon(5,4,_,Cs),sat(*(Cs))),0).
+expect_count(taut(_*_,_),0).
+expect_count(sat(a),0).
+expect_count((length(Vs,40),sat_count(+[1|Vs],_)),1).
+expect_count((length(Vs,40),sat_count(+[1|Vs],C),C=:=2^40),1).
+expect_count((sat(X+Y),random_labeling(7,[X,Y]),sat(X+Y)),1).
+expect_count((queens(5,Qss),append(Qss,Vs),sat_count(+[1|Vs],10)),1).
+expect_count((queens(5,Qss),append(Qss,Vs),sat_count(+[1|Vs],9)),0).
+expect_count((queens(4,Qss),append(Qss,Vs),sat_count(+[1|Vs],2)),1).
+expect_count(queens(3,_),0).
+expect_count((random_integer(1,3,X),integer(X),X>=1,X<3),1).
+expect_count(random_integer(1,1,_),0).
+expect_count(random_integer(1,3,2),0).
+expect_count(random_integer(1,2,1),0).
+expect_count((findall(X,(between(1,50,_),random_integer(1,2,X)),L),sort(L,[1])),1).
+expect_first((pigeon(2,3,Rows,Cs),sat(*(Cs)),append(Rows,Vs),labeling(Vs)),[Rows,Cs,Vs],[[[0,0,1],[0,1,0]],[card([1],[0,0,1]),card([1],[0,1,0]),card([0,1],[0,0]),card([0,1],[0,1]),card([0,1],[1,0])],[0,0,1,0,1,0]]).
+expect_error(random_integer(_,3,_),instantiation_error).
+expect_error(random_integer(a,3,_),type_error(integer,a)).
+expect_error(sat(f(x)),domain_error(clpb_expr,f(x))).
+expect_error(sat(_+2),domain_error(clpb_expr,_+2)).
+expect_error(labeling([a]),domain_error(clpb_variable,a)).
+expect_error(labeling(x),type_error(list,x)).

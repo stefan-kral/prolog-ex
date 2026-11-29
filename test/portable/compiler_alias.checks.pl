@@ -1,0 +1,34 @@
+% Erwartungen aus test/compiler_alias_test.exs, erzeugt von tools/portable/export.exs –
+% nicht von Hand ändern. Prüfer: test/programs/runner.pl
+expect(p1(a,R),[R],[[f(a)]]).
+expect(p1(X,R),[X,R],[[V_1,f(V_1)]]).
+expect(p2(3,R),[R],[[f(3)],[f(_)]]).
+expect(p4(R),[R],[[c]]).
+expect(p6(L),[L],[[[1,2]]]).
+expect(p7(R),[R],[[1]]).
+expect(p8(X,W),[X,W],[[1,woke]]).
+expect(p9(1,B,R),[B,R],[[1,1]]).
+expect(p10(R),[R],[[1],[2]]).
+expect(p11(R),[R],[[V_1-V_1],[z-_]]).
+expect(p12(b,R),[R],[[b]]).
+expect(p13(R),[R],[[7]]).
+expect(p14(R),[R],[[3]]).
+expect(d1(A,s),[A],[[x]]).
+expect(d2(A,s),[A],[[x]]).
+expect(d3(A,s),[A],[[x]]).
+expect(findall(A-R,phrase(d4(A),[a,a],R),L),[A,R,L],[[_,_,[a-[a],f(a,a)-[]]]]).
+expect(f1(f(1),Y),[Y],[[1]]).
+expect(f1(g,Y),[Y],[[none]]).
+expect(f2(a,Y),[Y],[[b]]).
+expect(f2(X,Y),[X,Y],[[a,b]]).
+expect(f5(f(2),Y),[Y],[[2]]).
+expect_count((p2(-1,R),R=f(V),var(V)),1).
+expect_count(p3(_),1).
+expect_count(p5,1).
+expect_count(p9(1,2,_),0).
+expect_count(p12(a,_),0).
+expect_count(f2(c,_),0).
+expect_count((f4(L),L=[x,y]),1).
+expect_count(f4([a]),0).
+expect_count(f5(f(-2),_),0).
+expect_count((f6(X),X=f(Y),X==Y),1).

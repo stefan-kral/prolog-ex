@@ -1,0 +1,29 @@
+% Erwartungen aus test/fact_index_test.exs, erzeugt von tools/portable/export.exs –
+% nicht von Hand ändern. Prüfer: test/programs/runner.pl
+expect(findall(I,e(I,a,_),L),[I,L],[[_,[1,3,6,8]]]).
+expect(findall(I,e(I,b,_),L),[I,L],[[_,[2,5,9]]]).
+expect(findall(I,e(I,zz,_),L),[I,L],[[_,[]]]).
+expect(findall(I,e(I,_,f(x)),L),[I,L],[[_,[1,4]]]).
+expect(findall(I,e(I,_,f(_)),L),[I,L],[[_,[1,2,4]]]).
+expect(findall(I-T,e(I,_,f(T,_)),L),[I,T,L],[[_,_,[7-x]]]).
+expect(findall(I,e(I,_,[_|_]),L),[I,L],[[_,[5]]]).
+expect(findall(I,e(I,_,[]),L),[I,L],[[_,[6,10]]]).
+expect(findall(I,e(I,_,[]),L),[I,L],[[_,[6,10]]]).
+expect(findall(I,e(I,_,1),L),[I,L],[[_,[9]]]).
+expect(findall(I,e(I,_,1.0),L),[I,L],[[_,[8]]]).
+expect(findall(I,e(I,a,f(x)),L),[I,L],[[_,[1]]]).
+expect(findall(I-X,e(I,X,f(y)),L),[I,X,L],[[_,_,[2-b]]]).
+expect(findall(I,e(I,_,f(y)),L),[I,L],[[_,[2]]]).
+expect(findall(I,e(I,_,[1,2]),L),[I,L],[[_,[5]]]).
+expect(findall(I,e(I,_,[1,3]),L),[I,L],[[_,[]]]).
+expect(findall(I,v(I,a),L),[I,L],[[_,[1,4,5,7]]]).
+expect(findall(I,v(I,b),L),[I,L],[[_,[3,5,8]]]).
+expect(findall(I,v(I,any),L),[I,L],[[_,[2,5]]]).
+expect(findall(I,v(I,q),L),[I,L],[[_,[5]]]).
+expect(findall(N,r(_,x,N),L),[N,L],[[_,[one,three,five,seven]]]).
+expect(findall(N,r(_,y,N),L),[N,L],[[_,[two,six]]]).
+expect(findall(I,s(I,a),L),[I,L],[[_,[1,3]]]).
+expect(call_with_inference_limit(e(_,d,_),100,R),[R],[[!]]).
+expect(call_with_inference_limit(r(_,w,_),100,R),[R],[[!]]).
+expect(inf(findall(I,e(I,a,_),_),N),[I,N],[[_,3]]).
+expect(findall(X,v(X,X),L),[X,L],[[_,[5]]]).

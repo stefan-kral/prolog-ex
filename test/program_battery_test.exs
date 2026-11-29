@@ -16,15 +16,17 @@ defmodule PrologEx.ProgramBatteryTest do
   # die 60 s, die ExUnit vorgibt
   @moduletag timeout: 300_000
 
-  @dir Path.expand("programs", __DIR__)
-  @runner Path.join(@dir, "runner.pl")
+  # dazu test/portable: die Tabellen der Tests als Erwartungen
+  # (tools/portable/export.exs)
+  @runner Path.expand("programs/runner.pl", __DIR__)
   @external_resource @runner
-  @names (for f <- Path.wildcard(Path.join(@dir, "*.checks.pl")) do
-            Path.basename(f, ".checks.pl")
+  @names (for d <- ~w(programs portable),
+              f <- Path.wildcard(Path.join(Path.expand(d, __DIR__), "*.checks.pl")) do
+            {d, Path.basename(f, ".checks.pl")}
           end)
-  for n <- @names do
-    @external_resource Path.join(@dir, n <> ".pl")
-    @external_resource Path.join(@dir, n <> ".checks.pl")
+  for {d, n} <- @names do
+    @external_resource Path.expand("#{d}/#{n}.pl", __DIR__)
+    @external_resource Path.expand("#{d}/#{n}.checks.pl", __DIR__)
   end
 
   setup_all do
@@ -32,19 +34,19 @@ defmodule PrologEx.ProgramBatteryTest do
     {:ok, reader: r}
   end
 
-  for n <- @names do
+  for {d, n} <- @names do
     # als Datei geladen (abschnittsweise wie consult/1): Operatoren aus
     # Bibliotheken (clpz: ins, #=) gelten ab der Direktive
     @tag :tmp_dir
-    test n, c do
+    test "#{d}/#{n}", c do
       Reader.put_current(c.reader)
 
       src =
         Enum.map_join(
           [
             @runner,
-            Path.join(@dir, unquote(n) <> ".pl"),
-            Path.join(@dir, unquote(n) <> ".checks.pl")
+            Path.expand(unquote("#{d}/#{n}.pl"), __DIR__),
+            Path.expand(unquote("#{d}/#{n}.checks.pl"), __DIR__)
           ],
           "\n",
           &File.read!/1

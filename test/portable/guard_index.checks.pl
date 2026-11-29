@@ -1,0 +1,34 @@
+% Erwartungen aus test/guard_index_test.exs, erzeugt von tools/portable/export.exs –
+% nicht von Hand ändern. Prüfer: test/programs/runner.pl
+expect(findall(A,art(1,A),L),[A,L],[[_,[zahl]]]).
+expect(findall(A,art(3,A),L),[A,L],[[_,[zahl,drei]]]).
+expect(findall(A,art(1.5,A),L),[A,L],[[_,[gleit]]]).
+expect(findall(A,art(a,A),L),[A,L],[[_,[atom]]]).
+expect(findall(A,art([],A),L),[A,L],[[_,[atom]]]).
+expect(findall(A,art([x],A),L),[A,L],[[_,[liste,struktur]]]).
+expect(findall(A,art(f(x),A),L),[A,L],[[_,[struktur]]]).
+expect(findall(A,art(1r3,A),L),[A,L],[[_,[]]]).
+expect(findall(A,art(_,A),L),[A,L],[[_,[liste,var,drei]]]).
+expect(findall(A,n(1r3,A),L),[A,L],[[_,[n,a]]]).
+expect(findall(A,n(x,A),L),[A,L],[[_,[a,c]]]).
+expect(findall(A,n(f(x),A),L),[A,L],[[_,[c]]]).
+expect(det(art(1,_),D),[D],[[ja]]).
+expect(det(art(7,_),D),[D],[[ja]]).
+expect(det(art(a,_),D),[D],[[ja]]).
+expect(det(art(f(y),_),D),[D],[[ja]]).
+expect(det(art(3,A),D),[A,D],[[zahl,nein],[drei,ja]]).
+expect(findall(A,clause(art(1,A),_),L),[A,L],[[_,[zahl,gleit,atom,liste,struktur,var]]]).
+expect(det(f([],A),D),[A,D],[[leer,ja]]).
+expect(det(f([x],A),D),[A,D],[[voll,ja]]).
+expect(findall(A,f([],A),L),[A,L],[[_,[leer]]]).
+expect(findall(A,f(x,A),L),[A,L],[[_,[sonst]]]).
+expect(findall(A,f(_,A),L),[A,L],[[_,[leer]]]).
+expect(findall(A,g(1,A),L),[A,L],[[_,[eins]]]).
+expect(findall(A,g(2,A),L),[A,L],[[_,[zahl]]]).
+expect(det(h(1,A),D),[A,D],[[z,ja]]).
+expect(findall(A,h(_,A),L),[A,L],[[_,[]]]).
+expect(findall(A,h(x,A),L),[A,L],[[_,[a]]]).
+expect(findall(Y,(freeze(Y,(true;true)),q(1,Y)),L),[Y,L],[[_,[a]]]).
+expect(findall(Y,(freeze(Y,(true;true)),w(1,Y)),L),[Y,L],[[_,[z,z]]]).
+expect(findall(X-Y,(freeze(X,(Y=g(1);Y=h(2);Y=g(1))),p(X,Y)),L),[X,Y,L],[[_,_,[x-g(1),x-g(1)]]]).
+expect_count((findall(B,clause(art(1,_),B),L),length(L,_)),1).

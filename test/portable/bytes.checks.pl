@@ -1,0 +1,46 @@
+% Erwartungen aus test/bytes_test.exs, erzeugt von tools/portable/export.exs –
+% nicht von Hand ändern. Prüfer: test/programs/runner.pl
+expect_count((bytes_list(B,[1,2]),bytes(B)),1).
+expect_count(bytes(a),0).
+expect_count(bytes([97,98]),0).
+expect_count((bytes_list(B,[]),atomic(B),\+atom(B),\+compound(B),\+callable(B),ground(B)),1).
+expect_count((bytes_list(B,[1]),B=..[X],X==B),1).
+expect_count((bytes_list(A,[1,2]),bytes_list(B,[1,2]),A==B,A=B),1).
+expect_count((bytes_list(A,[1,2]),bytes_list(B,[1,3]),A=B),0).
+expect_count((bytes_list(A,[1]),A='$bytes'(1)),0).
+expect_count((bytes_list(A,[1]),A=f(_)),0).
+expect_count((bytes_list(A,[2]),bytes_list(B,[1,9]),bytes_list(C,[2,0]),msort([f(x),C,zz,A,1,B],L),L==[1,zz,B,A,C,f(x)]),1).
+expect_count((bytes_list(A,[1]),X=f(A,_),copy_term(X,Z),Z=f(B,_),A==B,term_variables(X,Vs),length(Vs,1)),1).
+expect_count((bytes_utf8(B,[97,98]),sub_bytes(B,3,_,_,_)),0).
+expect_count((bytes_utf8(C,[97,98,99]),bytes_utf8(A,[98]),bytes_concat(A,_,C)),0).
+expect_count((bytes_utf8(B,[97,98,97,98]),bytes_utf8(P,[97,98]),bytes_search(P,B,2),\+bytes_search(P,B,1)),1).
+expect_count((bytes_utf8(B,[97,98]),bytes_utf8(P,[120]),bytes_search(P,B,_)),0).
+expect_count((bytes_list(A,[240,170]),bytes_list(B,[204,255]),bytes_and(A,B,C),bl(C,_),bytes_or(A,B,D),bl(D,_),bytes_xor(A,B,E),bl(E,_),bytes_not(A,F),bl(F,_)),1).
+expect_count((X is 2^200-1,bytes_integer(A,25,X),bytes_popcount(A,_),bytes_integer(A,Y),Y=:=X),1).
+expect_count((bytes_fill(200001,177,A),bytes_fill(200001,108,B),bytes_and(A,B,C),bytes_popcount(C,_),bytes_xor(A,B,D),bytes_popcount(D,_),bytes_not(A,E),bytes_popcount(E,_),bytes_at(200000,C,_)),1).
+expect_error(bytes_list(_,[1,256]),type_error(byte,256)).
+expect_error(bytes_list(_,[1,a]),type_error(byte,a)).
+expect_error(bytes_list(_,[1|_]),instantiation_error).
+expect_error(bytes_list(_,foo),type_error(list,foo)).
+expect_error(bytes_list(foo,_),type_error(bytes,foo)).
+expect_error((bytes_list(B,[255]),bytes_utf8(B,_)),representation_error(character)).
+expect_error(bytes_latin1(_,[8364]),representation_error(character)).
+expect_error(bytes_hex(_,abc),domain_error(hex_encoding,abc)).
+expect_error(bytes_hex(_,xy),domain_error(hex_encoding,xy)).
+expect_error(bytes_base64(_,'a*'),domain_error(base64_encoding,'a*')).
+expect_error(bytes_length(_,_),instantiation_error).
+expect_error(bytes_length(x,_),type_error(bytes,x)).
+expect_error((bytes_list(B,[7]),bytes_length(B,a)),type_error(integer,a)).
+expect_error((bytes_utf8(B,[97,98]),sub_bytes(B,a,_,_,_)),type_error(integer,a)).
+expect_error(bytes_concat(_,_,_),instantiation_error).
+expect_error(bytes_concat_list([a],_),type_error(bytes,a)).
+expect_error((bytes_list(A,[1]),bytes_set_bit(8,A,1,_)),domain_error(bit_index,8)).
+expect_error((bytes_list(A,[1]),bytes_next_bit(A,-1,_)),domain_error(not_less_than_zero,-1)).
+expect_error((bytes_list(A,[1]),bytes_next_bit(A,_,_)),instantiation_error).
+expect_error(bytes_integer(_,1,256),representation_error(bytes)).
+expect_error(bytes_integer(_,-1),domain_error(not_less_than_zero,-1)).
+expect_error(bytes_integer(_,a),type_error(integer,a)).
+expect_error(bytes_integer(_,_),instantiation_error).
+expect_error((bytes_list(A,[1]),bytes_set_bit(0,A,2,_)),type_error(bit,2)).
+expect_error(bytes_fill(-1,0,_),domain_error(not_less_than_zero,-1)).
+expect_error(bytes_fill(1,256,_),type_error(byte,256)).
