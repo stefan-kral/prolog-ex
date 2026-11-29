@@ -38,6 +38,14 @@ defmodule PrologEx.TableCase do
 
   # Antworten mit double_quotes=codes (Listen bleiben Listen, wie in den
   # Tabellen); das Flag gilt nur im Testprozess
+  # Name eines Tests aus seiner Anfrage: ExUnit (bis Elixir 1.19) verlangt
+  # weniger als 255 Zeichen samt "test "; lange Anfragen gekürzt, mit einem
+  # Prüfwert, damit zwei gekürzte verschieden bleiben
+  def name(q) when byte_size(q) <= 200, do: q
+
+  def name(q),
+    do: String.slice(q, 0, 180) <> " … #" <> Integer.to_string(:erlang.phash2(q), 36)
+
   def run(reader, db, query) do
     PrologEx.Flags.set("double_quotes", {:atom, "codes"})
     [{:term, g, _}] = Reader.read_terms(reader, query <> ".")

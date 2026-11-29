@@ -118,7 +118,7 @@ defmodule PrologEx.ClauseCodeTest do
         "set_prolog_flag(occurs_check, error), catch(dbl(X, f(X, f(X))), error(E, _), true)",
         "set_prolog_flag(occurs_check, error), catch(app([1], [], [X, f(X)]), error(E, _), true)"
       ] do
-    test q, c do
+    test TableCase.name(q), c do
       Reader.put_current(c.reader)
       on = TableCase.run(c.reader, c.on, unquote(q))
       off = TableCase.run(c.reader, c.off, unquote(q))

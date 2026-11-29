@@ -175,7 +175,7 @@ defmodule PrologEx.NumberTheoryTest do
         {"N is 2^128 + 1, catch(call_with_time_limit(0.3, factorize(N, _)), E, true), E == time_limit_exceeded",
          :succeeds}
       ] do
-    test q, c do
+    test TableCase.name(q), c do
       Reader.put_current(c.reader)
       actual = TableCase.run(c.reader, c.db, unquote(q))
       assert TableCase.matches?(unquote(Macro.escape(expect)), actual), inspect(actual)
